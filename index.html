@@ -1,0 +1,1794 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Потолки CRM</title>
+<meta name="theme-color" content="#111b21">
+<style>
+:root{
+  --bg:#0b141a;
+  --surface:#111b21;
+  --surface-2:#202c33;
+  --ink:#e9edef;
+  --mute:#8696a0;
+  --line:#222e35;
+  --accent:#00a884;
+  --accent-ink:#062820;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+  --ok:#00a884;
+  --wa-bg:#0b141a;
+  --wa-wall:
+    radial-gradient(circle at 20% 25%, rgba(0,168,132,.07) 0%, transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(245,158,11,.05) 0%, transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 2px, transparent 2px, transparent 14px);
+  --wa-in:#202c33;
+  --wa-out:#005c4b;
+  --wa-quote:rgba(0,0,0,.22);
+  --shadow:0 4px 16px rgba(0,0,0,.28);
+}
+[data-theme="wa-light"]{
+  --bg:#efeae2;
+  --surface:#ffffff;
+  --surface-2:#f0f2f5;
+  --ink:#111b21;
+  --mute:#667781;
+  --line:#e9edef;
+  --accent:#008069;
+  --accent-ink:#ffffff;
+  --warn:#c26d00;
+  --danger:#dc2626;
+  --ok:#008069;
+  --wa-bg:#efeae2;
+  --wa-wall:
+    radial-gradient(circle at 22% 28%, rgba(0,128,105,.06) 0%, transparent 45%),
+    radial-gradient(circle at 78% 72%, rgba(194,109,0,.05) 0%, transparent 45%),
+    repeating-linear-gradient(45deg, rgba(17,27,33,.018) 0px, rgba(17,27,33,.018) 2px, transparent 2px, transparent 14px);
+  --wa-in:#ffffff;
+  --wa-out:#d9fdd3;
+  --wa-quote:rgba(17,27,33,.06);
+  --shadow:0 2px 8px rgba(17,27,33,.08);
+}
+[data-theme="neutral"]{
+  --bg:#f4f4f2;
+  --surface:#ffffff;
+  --surface-2:#ecece9;
+  --ink:#141517;
+  --mute:#6b7078;
+  --line:#e2e3df;
+  --accent:#141517;
+  --accent-ink:#ffffff;
+  --warn:#b45309;
+  --danger:#dc2626;
+  --ok:#15803d;
+  --wa-bg:#efeae2;
+  --wa-wall:
+    radial-gradient(circle at 22% 28%, rgba(20,21,23,.05) 0%, transparent 45%),
+    repeating-linear-gradient(45deg, rgba(20,21,23,.016) 0px, rgba(20,21,23,.016) 2px, transparent 2px, transparent 14px);
+  --wa-in:#ffffff;
+  --wa-out:#d9fdd3;
+  --wa-quote:rgba(20,21,23,.06);
+  --shadow:0 2px 8px rgba(0,0,0,.06);
+}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.015em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* App Shell */
+.app{
+  min-height:100dvh;
+  max-width:560px;
+  margin:0 auto;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+}
+
+.top{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.brand{font-size:18px;font-weight:700}
+
+.th-switch{
+  display:inline-flex;
+  background:var(--surface-2);
+  padding:2px;
+  border-radius:999px;
+  border:1px solid var(--line);
+}
+.th-switch button{
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  font-size:12px;
+  font-weight:600;
+  padding:5px 9px;
+  border-radius:999px;
+}
+.th-switch button.on{
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+
+/* Now Strip */
+.now-strip{
+  padding:10px 12px 2px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+}
+.now-pill{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:8px 10px;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  box-shadow:var(--shadow);
+}
+.now-pill span:first-child{
+  font-size:12.5px;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.now-pill .n{
+  font-size:12px;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--surface-2);
+  flex:none;
+}
+.now-pill.p-warn .n{background:rgba(245,158,11,.2);color:var(--warn)}
+.now-pill.p-danger .n{background:rgba(239,68,68,.2);color:var(--danger)}
+.now-pill.p-ok .n{background:rgba(0,168,132,.2);color:var(--ok)}
+
+.section-bar{
+  padding:10px 14px 4px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.section-bar h1{font-size:20px}
+
+.urgent-btn{
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  box-shadow:var(--shadow);
+}
+.urgent-btn.active{
+  background:var(--warn);
+  border-color:var(--warn);
+  color:#111b21;
+}
+.urgent-btn .cnt{
+  background:rgba(128,128,128,.22);
+  padding:1px 6px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+}
+
+.group-title{
+  padding:10px 16px 4px;
+  font-size:11.5px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--mute);
+}
+
+.list{
+  padding:4px 12px 8px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.item{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  box-shadow:var(--shadow);
+}
+.item.act-warn{border-left:4px solid var(--warn)}
+.item.act-danger{border-left:4px solid var(--danger)}
+.item.act-ok{border-left:4px solid var(--ok)}
+
+.item-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+}
+.action-head{
+  font-size:15.5px;
+  font-weight:800;
+  line-height:1.28;
+}
+.action-head.warn{color:var(--warn)}
+.action-head.danger{color:var(--danger)}
+.action-head.ok{color:var(--ok)}
+.action-head.muted{color:var(--ink)}
+
+.badge{
+  flex:none;
+  font-size:11.5px;
+  font-weight:800;
+  padding:3px 8px;
+  border-radius:999px;
+  background:var(--surface-2);
+  color:var(--mute);
+  white-space:nowrap;
+}
+.badge.warn{background:rgba(245,158,11,.16);color:var(--warn)}
+.badge.danger{background:rgba(239,68,68,.16);color:var(--danger)}
+.badge.ok{background:rgba(0,168,132,.16);color:var(--ok)}
+
+.client-row{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  cursor:pointer;
+}
+.ava{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:var(--surface-2);
+  color:var(--ink);
+  font-weight:700;
+  font-size:15px;
+  display:grid;
+  place-items:center;
+  flex:none;
+}
+.client-sub{
+  font-size:13px;
+  color:var(--mute);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.item-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding-top:2px;
+}
+.foot-note{
+  font-size:12.5px;
+  color:var(--mute);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.acts{display:flex;gap:6px;flex:none}
+
+.btn{
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  text-decoration:none;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#111b21}
+
+.icon-btn{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  display:grid;
+  place-items:center;
+  flex:none;
+}
+.icon-btn:active{background:var(--surface-2)}
+
+.empty{
+  margin:14px 12px;
+  padding:32px 18px;
+  text-align:center;
+  background:var(--surface);
+  border:1px dashed var(--line);
+  border-radius:14px;
+  color:var(--mute);
+  font-size:14px;
+}
+
+/* AI Circle Button above dock */
+.ai-fab{
+  position:fixed;
+  right:16px;
+  bottom:calc(74px + env(safe-area-inset-bottom));
+  z-index:28;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-weight:800;
+  font-size:14px;
+  box-shadow:0 8px 22px rgba(0,0,0,.35);
+  display:grid;
+  place-items:center;
+}
+
+/* Bottom Tabs */
+.dock{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:25;
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.dock-inner{
+  max-width:560px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;
+}
+.dock button{
+  min-height:48px;
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  border-radius:12px;
+  font-size:13px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.dock button.on{
+  background:var(--surface-2);
+  color:var(--ink);
+}
+.dock .b{
+  font-size:11.5px;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(128,128,128,.2);
+}
+.dock button.on .b{
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+
+/* WhatsApp Chat Screen */
+.wa{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  max-width:560px;
+  margin:0 auto;
+  background-color:var(--wa-bg);
+  background-image:var(--wa-wall);
+  display:flex;
+  flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .2s ease;
+}
+.wa.open{transform:translateX(0)}
+
+.wa-hd{
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:calc(8px + env(safe-area-inset-top)) 8px 8px 4px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+  position:relative;
+}
+.wa-back{
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  min-height:38px;
+  padding:0 6px;
+  font-size:19px;
+  font-weight:700;
+}
+.wa-info{flex:1;min-width:0}
+.wa-info h2{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-info small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.wa-menu{
+  position:absolute;
+  right:10px;
+  top:calc(100% + 4px);
+  z-index:60;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:4px;
+  min-width:176px;
+  box-shadow:0 10px 28px rgba(0,0,0,.38);
+  display:flex;
+  flex-direction:column;
+}
+.wa-menu button{
+  border:0;
+  background:transparent;
+  text-align:left;
+  padding:9px 12px;
+  border-radius:8px;
+  font-size:13.5px;
+  font-weight:600;
+}
+.wa-menu button:hover{background:var(--surface-2)}
+
+.wa-task{
+  background:var(--surface-2);
+  border-bottom:1px solid var(--line);
+  padding:7px 12px;
+  font-size:13px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex:none;
+}
+
+.wa-bar{
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:7px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13px;
+  font-weight:600;
+  flex:none;
+}
+
+.wa-card{
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  padding:7px 12px;
+  font-size:13px;
+  flex:none;
+}
+.wa-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+}
+.wa-card-sum{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-card-act{color:var(--accent);font-weight:700;font-size:12.5px;flex:none}
+.wa-drawer{
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+  display:grid;
+  gap:8px;
+}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.grid3 button{
+  min-height:34px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  font-size:12px;
+  font-weight:700;
+}
+.grid3 button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row-flex{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row-flex input[type="date"],.row-flex input[type="text"]{
+  flex:1;
+  min-width:120px;
+  min-height:34px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  padding:4px 9px;
+  font-size:13px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+.wa-msgs{
+  flex:1;
+  overflow-y:auto;
+  padding:10px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.msg-wrap{
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  transition:transform .15s ease;
+}
+.msg-wrap.first-in{margin-top:6px}
+.msg-wrap.first-out{margin-top:6px}
+
+.bub{
+  max-width:82%;
+  padding:6px 10px 5px;
+  border-radius:10px;
+  font-size:14.5px;
+  line-height:1.36;
+  word-break:break-word;
+  white-space:pre-wrap;
+  position:relative;
+  box-shadow:0 1px 1px rgba(0,0,0,.18);
+  user-select:none;
+}
+.bub.in{
+  align-self:flex-start;
+  background:var(--wa-in);
+  border-top-left-radius:10px;
+}
+.bub.in.tail{border-top-left-radius:2px}
+.bub.in.tail::before{
+  content:"";
+  position:absolute;
+  left:-6px;
+  top:0;
+  border-top:8px solid var(--wa-in);
+  border-left:6px solid transparent;
+}
+.bub.out{
+  align-self:flex-end;
+  background:var(--wa-out);
+  border-top-right-radius:10px;
+}
+.bub.out.tail{border-top-right-radius:2px}
+.bub.out.tail::after{
+  content:"";
+  position:absolute;
+  right:-6px;
+  top:0;
+  border-top:8px solid var(--wa-out);
+  border-right:6px solid transparent;
+}
+
+.bub-who{font-size:11.5px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.bub-quote{
+  background:var(--wa-quote);
+  border-left:3px solid var(--accent);
+  border-radius:6px;
+  padding:4px 7px;
+  margin-bottom:4px;
+  font-size:12.5px;
+  color:var(--mute);
+  cursor:pointer;
+}
+.bub-quote strong{display:block;font-size:11.5px;color:var(--accent)}
+.bub-meta{
+  float:right;
+  margin-left:8px;
+  margin-top:4px;
+  font-size:11px;
+  color:var(--mute);
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+}
+.ticks{color:#53bdeb;font-weight:700;letter-spacing:-2px}
+.bub-reacts{
+  display:inline-flex;
+  gap:3px;
+  margin-top:4px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:1px 6px;
+  font-size:12px;
+}
+.bub-reacts.in{align-self:flex-start;margin-left:6px}
+.bub-reacts.out{align-self:flex-end;margin-right:6px}
+
+/* Reaction & Reply Popover */
+.msg-bar{
+  align-self:center;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:4px 8px;
+  margin:4px 0;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+}
+.msg-bar button{
+  border:0;
+  background:transparent;
+  font-size:15px;
+  padding:3px 6px;
+  border-radius:999px;
+}
+.msg-bar button:active{background:var(--surface-2)}
+.msg-bar .rep-btn{font-size:12px;font-weight:700;color:var(--accent)}
+
+/* Reply Preview Strip above Input */
+.reply-strip{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:6px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12.5px;
+  flex:none;
+}
+.reply-box{
+  flex:1;
+  min-width:0;
+  border-left:3px solid var(--accent);
+  padding-left:8px;
+}
+.reply-box strong{display:block;font-size:11.5px;color:var(--accent)}
+.reply-box span{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-x{
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  font-size:16px;
+  padding:4px 6px;
+}
+
+/* Emoji & Attach Panels */
+.wa-panel{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:8px 10px;
+  flex:none;
+}
+.emoji-grid{
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:4px;
+}
+.emoji-grid button{
+  border:0;
+  background:transparent;
+  font-size:20px;
+  padding:4px 0;
+  border-radius:8px;
+}
+.emoji-grid button:active{background:var(--surface-2)}
+
+.attach-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+.attach-grid button{
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  border-radius:10px;
+  padding:8px 6px;
+  font-size:12.5px;
+  font-weight:700;
+}
+
+.wa-send-row{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom));
+  display:flex;
+  align-items:flex-end;
+  gap:4px;
+  flex:none;
+}
+.wa-input-wrap{
+  flex:1;
+  min-width:0;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:2px 6px 2px 4px;
+  display:flex;
+  align-items:flex-end;
+  gap:2px;
+}
+.wa-input-wrap textarea{
+  flex:1;
+  min-width:0;
+  border:0;
+  background:transparent;
+  padding:7px 4px;
+  resize:none;
+  min-height:36px;
+  max-height:105px;
+  font-size:15px;
+}
+.wa-input-wrap textarea:focus{outline:none}
+
+.circle-btn{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:0;
+  background:var(--accent);
+  color:var(--accent-ink);
+  display:grid;
+  place-items:center;
+  flex:none;
+}
+.circle-btn.rec{
+  background:var(--danger);
+  color:#fff;
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.06)}
+}
+
+.rec-bar{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:13.5px;
+  font-weight:700;
+  flex:none;
+}
+.rec-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--danger);
+  display:inline-block;
+  margin-right:6px;
+}
+
+/* Toast with Undo */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(74px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  z-index:80;
+  background:#1c2127;
+  color:#fff;
+  padding:9px 13px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.toast button{
+  border:0;
+  background:rgba(255,255,255,.16);
+  color:#5eead4;
+  font-weight:700;
+  padding:4px 9px;
+  border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">Потолки CRM</div>
+    <div class="th-switch" id="themeSwitch">
+      <button type="button" data-th="wa-dark" class="on">WA Тёмн.</button>
+      <button type="button" data-th="wa-light">WA Светл.</button>
+      <button type="button" data-th="neutral">Нейтр.</button>
+    </div>
+  </header>
+
+  <div class="now-strip" id="nowStrip">
+    <button type="button" class="now-pill p-warn" data-jump="bot">
+      <span>Подсказать</span>
+      <span class="n num" id="now-bot">0</span>
+    </button>
+    <button type="button" class="now-pill p-danger" data-jump="remind">
+      <span>Напомнить</span>
+      <span class="n num" id="now-remind">0</span>
+    </button>
+    <button type="button" class="now-pill p-ok" data-jump="measure">
+      <span>Пойти</span>
+      <span class="n num" id="now-measure">0</span>
+    </button>
+  </div>
+
+  <div class="section-bar">
+    <h1 id="secTitle">Бот</h1>
+    <button type="button" class="urgent-btn" id="urgentBtn">
+      <span id="urgentLabel">Только подсказать</span>
+      <span class="cnt num" id="urgentCount">0</span>
+    </button>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<!-- AI Circle Button -->
+<button type="button" class="ai-fab" id="aiFab" aria-label="ИИ-аналитик">ИИ</button>
+
+<!-- 3 Bottom Tabs -->
+<nav class="dock">
+  <div class="dock-inner" id="dock">
+    <button type="button" data-tab="bot" class="on">Бот <span class="b num" id="cnt-bot">0</span></button>
+    <button type="button" data-tab="remind">Напомнить <span class="b num" id="cnt-remind">0</span></button>
+    <button type="button" data-tab="measure">Замер <span class="b num" id="cnt-measure">0</span></button>
+  </div>
+</nav>
+
+<!-- WhatsApp Screen (Client or AI) -->
+<section class="wa" id="waScreen">
+  <header class="wa-hd">
+    <button type="button" class="wa-back" id="waBack" aria-label="Назад">←</button>
+    <div class="ava" id="waAva">А</div>
+    <div class="wa-info">
+      <h2 id="waTitle">Клиент</h2>
+      <small id="waSub">данные клиента</small>
+    </div>
+    <a class="icon-btn hidden" id="waCall" aria-label="Позвонить">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </a>
+    <button type="button" class="icon-btn" id="waMoreBtn" aria-label="Меню">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+    <div class="wa-menu hidden" id="waMenu">
+      <button type="button" id="menuToggleBot">Переключить бота</button>
+      <button type="button" id="menuDeal">Перевести в договор</button>
+      <button type="button" id="menuLost">Закрыть в отказ</button>
+    </div>
+  </header>
+
+  <div class="wa-task" id="waTask"></div>
+  <div class="wa-bar" id="waBar"></div>
+
+  <div class="wa-card" id="waCard">
+    <div class="wa-card-head" id="waCardToggle">
+      <div class="wa-card-sum" id="waSum">43 м² · Орбита-3 · 128 000 ₸</div>
+      <div class="wa-card-act" id="waCardArrow">Этап и дата ▾</div>
+    </div>
+    <div class="wa-drawer hidden" id="waDrawer">
+      <div class="grid3" id="stageGrid">
+        <button type="button" data-st="bot">Бот</button>
+        <button type="button" data-st="remind">Напомнить</button>
+        <button type="button" data-st="measure">Замер</button>
+      </div>
+      <div class="row-flex">
+        <button type="button" class="btn" data-days="0">Сегодня</button>
+        <button type="button" class="btn" data-days="1">Завтра</button>
+        <button type="button" class="btn" data-days="3">+3 дня</button>
+        <input type="date" id="waDate">
+      </div>
+      <div class="row-flex">
+        <input type="text" id="waNote" placeholder="Суть задачи или заметка">
+        <button type="button" class="btn primary" id="saveNoteBtn">Ок</button>
+      </div>
+      <div class="grid2">
+        <button type="button" class="btn" id="dealBtn">В договор</button>
+        <button type="button" class="btn" id="lostBtn">Отказ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wa-msgs" id="waMsgs"></div>
+
+  <div class="reply-strip hidden" id="replyStrip">
+    <div class="reply-box">
+      <strong id="replyWho">Клиент</strong>
+      <span id="replyText">Текст цитаты</span>
+    </div>
+    <button type="button" class="reply-x" id="replyCancel" aria-label="Отменить цитату">✕</button>
+  </div>
+
+  <div class="wa-panel hidden" id="emojiPanel">
+    <div class="emoji-grid" id="emojiGrid"></div>
+  </div>
+
+  <div class="wa-panel hidden" id="attachPanel">
+    <div class="attach-grid">
+      <button type="button" data-att="Расчёт стоимости потолка и профиля">Расчёт</button>
+      <button type="button" data-att="Фото примера потолка и подсветки">Фото работ</button>
+      <button type="button" data-att="Время выезда замерщика согласовано">Замер</button>
+    </div>
+  </div>
+
+  <div class="rec-bar hidden" id="recBar">
+    <span><i class="rec-dot"></i>Запись <span class="num" id="recSec">0:01</span></span>
+    <div class="row-flex">
+      <button type="button" class="btn" id="recCancel">Отмена</button>
+      <button type="button" class="btn primary" id="recSend">Отправить</button>
+    </div>
+  </div>
+
+  <form class="wa-send-row" id="waForm">
+    <div class="wa-input-wrap">
+      <button type="button" class="icon-btn" id="emojiBtn" aria-label="Смайлы">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      </button>
+      <textarea id="waInput" rows="1" placeholder="Сообщение"></textarea>
+      <button type="button" class="icon-btn" id="attachBtn" aria-label="Вложение">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="camBtn" aria-label="Фото">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      </button>
+    </div>
+    <button type="button" class="circle-btn" id="micBtn" aria-label="Голосовое сообщение">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    </button>
+    <button type="submit" class="circle-btn hidden" id="sendBtn" aria-label="Отправить">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </form>
+</section>
+
+<div class="toast hidden" id="toast">
+  <span id="toastMsg"></span>
+  <button type="button" id="toastUndo" class="hidden">Отменить</button>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  const addDays = (d = 0) => new Date(Date.now() + 5 * 3600e3 + d * 86400e3).toISOString().slice(0, 10);
+  const today = () => addDays(0);
+
+  function fmtDate(iso) {
+    if (!iso) return 'Без даты';
+    const t = today(), tm = addDays(1);
+    if (iso < t) return 'Просрочено';
+    if (iso === t) return 'Сегодня';
+    if (iso === tm) return 'Завтра';
+    const dt = new Date(iso + 'T12:00:00');
+    return Number.isNaN(dt.getTime()) ? iso : dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '';
+    const dt = new Date(iso);
+    return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  const CLIENTS = [
+    {
+      id: 1,
+      name: 'Асель Нурланова',
+      phone: '+7 707 412 88 90',
+      district: 'Орбита-3',
+      address: 'д. 14, кв. 42',
+      area: '43 м²',
+      sum: '128 000 ₸',
+      bucket: 'bot',
+      botOn: true,
+      urgent: true,
+      nextDate: today(),
+      timeSlot: '',
+      master: '',
+      note: 'Теневой профиль и треки'
+    },
+    {
+      id: 2,
+      name: 'Тимур Касымов',
+      phone: '+7 701 890 12 34',
+      district: 'Бостандыкский',
+      address: 'ЖК Алма Сити',
+      area: '28 м²',
+      sum: '74 000 ₸',
+      bucket: 'bot',
+      botOn: true,
+      urgent: false,
+      nextDate: addDays(1),
+      timeSlot: '',
+      master: '',
+      note: 'Уточняет адрес на субботу'
+    },
+    {
+      id: 3,
+      name: 'Марат Бекетов',
+      phone: '+7 777 321 55 10',
+      district: 'Медеуский',
+      address: 'ул. Достык, 108',
+      area: '54 м²',
+      sum: '145 000 ₸',
+      bucket: 'remind',
+      botOn: false,
+      urgent: true,
+      nextDate: today(),
+      timeSlot: '',
+      master: '',
+      note: 'Ждёт зарплату 8 числа, сатин'
+    },
+    {
+      id: 4,
+      name: 'Елена Сафонова',
+      phone: '+7 705 644 19 02',
+      district: 'Ауэзовский',
+      address: 'мкр. Мамыр-4',
+      area: '19 м²',
+      sum: '62 000 ₸',
+      bucket: 'remind',
+      botOn: true,
+      urgent: false,
+      nextDate: addDays(2),
+      timeSlot: '',
+      master: '',
+      note: 'Цвет парящего профиля'
+    },
+    {
+      id: 5,
+      name: 'Руслан Ахметов',
+      phone: '+7 747 510 77 61',
+      district: 'Наурызбайский',
+      address: 'ЖК Акварель, 5 под.',
+      area: '62 м²',
+      sum: '175 000 ₸',
+      bucket: 'measure',
+      botOn: false,
+      urgent: true,
+      nextDate: today(),
+      timeSlot: '18:30',
+      master: 'Ерлан',
+      note: 'Домофон 145, световые линии'
+    },
+    {
+      id: 6,
+      name: 'Айгуль Серикова',
+      phone: '+7 702 918 40 25',
+      district: 'Алмалинский',
+      address: 'ул. Толе би, 189',
+      area: '35 м²',
+      sum: '96 000 ₸',
+      bucket: 'measure',
+      botOn: false,
+      urgent: false,
+      nextDate: addDays(1),
+      timeSlot: '14:30',
+      master: 'Ерлан',
+      note: 'Только после 14:00'
+    }
+  ];
+
+  const CHATS = {
+    1: [
+      { id: 'm101', who: 'out', label: 'Бот', text: 'Здравствуйте! Посчитал базовый потолок 43 м² — около 128 000 ₸.', time: '16:30', seen: true, reactions: [] },
+      { id: 'm102', who: 'in', label: 'Асель', text: 'А если короб по периметру и треки встраиваемые, сколько выйдет?', time: '16:33', seen: true, reactions: ['👍'], quote: { who: 'Бот', text: 'Посчитал базовый потолок 43 м² — около 128 000 ₸.' } }
+    ],
+    2: [
+      { id: 'm201', who: 'out', label: 'Бот', text: 'Записал 28 м², матовый белый. Подскажите адрес для замера.', time: '16:18', seen: true, reactions: [] }
+    ],
+    3: [
+      { id: 'm301', who: 'in', label: 'Марат', text: 'Давайте созвонимся 8-го числа по расчёту.', time: 'вчера', seen: true, reactions: [] }
+    ],
+    4: [
+      { id: 'm401', who: 'out', label: 'Бот', text: 'Напомню вам через пару дней по парящему профилю.', time: 'вчера', seen: true, reactions: [] }
+    ],
+    5: [
+      { id: 'm501', who: 'out', label: 'Вы', text: 'Замер сегодня в 18:30, мастер Ерлан привезёт образцы.', time: '14:10', seen: true, reactions: ['👍'] },
+      { id: 'm502', who: 'in', label: 'Руслан', text: 'Хорошо, домофон 145, буду на месте.', time: '14:12', seen: true, reactions: [] }
+    ],
+    6: [
+      { id: 'm601', who: 'in', label: 'Айгуль', text: 'Завтра в 14:30 буду дома.', time: '12:05', seen: true, reactions: [] }
+    ]
+  };
+
+  const AI_LOG = [
+    {
+      id: 'ai1',
+      who: 'in',
+      label: 'ИИ-аналитик',
+      text: 'Сводка по таблице: 6 активных клиентов · 2 замера (1 сегодня в 18:30) · 2 напоминания (1 сегодня) · 14 продаж за месяц на 1 840 000 ₸.',
+      time: fmtTime(new Date().toISOString()),
+      seen: true,
+      reactions: []
+    }
+  ];
+
+  const EMOJIS = ['👍','❤️','😂','😮','😢','🙏','✅','🔥','💡','📐','🏠','📞','👌','😊','👏','✨'];
+  const QUICK_REACT = ['👍','❤️','😂','😮','🙏','🔥'];
+
+  let tab = 'bot';
+  let urgentOnly = false;
+  let mode = null;
+  let currentId = null;
+  let drawerOpen = false;
+  let selectedMsgId = null;
+  let replyTo = null;
+  let undoFn = null;
+  let recTimer = null;
+  let recSeconds = 0;
+
+  const digits = c => (c.phone || '').replace(/\D/g, '');
+  const addr = c => [c.district, c.address].filter(Boolean).join(', ');
+  const init = c => (c.name || 'К')[0].toUpperCase();
+
+  $('#emojiGrid').innerHTML = EMOJIS.map(e => `<button type="button" data-em="${e}">${e}</button>`).join('');
+
+  function isNowTask(c) {
+    if (c.bucket === 'bot') return Boolean(c.urgent || !c.botOn);
+    if (c.bucket === 'remind') return Boolean(c.nextDate && c.nextDate <= today());
+    if (c.bucket === 'measure') return Boolean(c.nextDate && c.nextDate <= today());
+    return false;
+  }
+
+  function taskHeadline(c) {
+    if (c.bucket === 'bot') {
+      const needHelp = Boolean(c.urgent || !c.botOn);
+      const prefix = needHelp ? 'ПОДСКАЗАТЬ БОТУ' : 'БОТ ВЕДЁТ';
+      return {
+        text: `${prefix}${c.note ? ' · ' + c.note : ''}`,
+        tone: needHelp ? 'warn' : 'muted',
+        badge: needHelp ? 'Ответить' : 'Авто'
+      };
+    }
+    if (c.bucket === 'remind') {
+      const d = fmtDate(c.nextDate);
+      const isOver = c.nextDate && c.nextDate < today();
+      const isToday = c.nextDate && c.nextDate === today();
+      const when = isOver ? 'ПРОСРОЧЕНО' : isToday ? 'НАПОМНИТЬ СЕГОДНЯ' : `НАПОМНИТЬ · ${d.toUpperCase()}`;
+      return {
+        text: `${when}${c.note ? ' · ' + c.note : ''}`,
+        tone: isOver ? 'danger' : isToday ? 'warn' : 'muted',
+        badge: d
+      };
+    }
+    const whenDay = c.nextDate === today() ? 'ПОЙТИ СЕГОДНЯ' : `ЗАМЕР · ${fmtDate(c.nextDate).toUpperCase()}`;
+    const timeStr = c.timeSlot ? ` В ${c.timeSlot}` : '';
+    const placeStr = addr(c) ? ` · ${addr(c)}` : '';
+    return {
+      text: `${whenDay}${timeStr}${placeStr}`,
+      tone: c.nextDate && c.nextDate <= today() ? 'ok' : 'muted',
+      badge: c.timeSlot || fmtDate(c.nextDate)
+    };
+  }
+
+  function toast(msg, onUndo = null) {
+    const box = $('#toast');
+    $('#toastMsg').textContent = msg;
+    undoFn = onUndo;
+    $('#toastUndo').classList.toggle('hidden', !onUndo);
+    box.classList.remove('hidden');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => {
+      box.classList.add('hidden');
+      undoFn = null;
+    }, 4500);
+  }
+
+  $('#toastUndo').onclick = () => {
+    if (!undoFn) return;
+    const fn = undoFn;
+    undoFn = null;
+    $('#toast').classList.add('hidden');
+    fn();
+  };
+
+  function mutateClient(id, patch, label) {
+    const idx = CLIENTS.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const prev = { ...CLIENTS[idx] };
+    CLIENTS[idx] = { ...prev, ...patch };
+    render();
+    if (mode === 'client' && currentId === id) openClientChat(id, false);
+    if (label) {
+      toast(label, () => {
+        CLIENTS[idx] = prev;
+        render();
+        if (mode === 'client' && currentId === id) openClientChat(id, false);
+      });
+    }
+  }
+
+  function setTab(nextTab, onlyUrgent = false) {
+    tab = nextTab;
+    urgentOnly = onlyUrgent;
+    $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    render();
+  }
+
+  function render() {
+    const active = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
+    const bList = active.filter(c => c.bucket === 'bot');
+    const rList = active.filter(c => c.bucket === 'remind');
+    const mList = active.filter(c => c.bucket === 'measure');
+
+    $('#now-bot').textContent = bList.filter(isNowTask).length;
+    $('#now-remind').textContent = rList.filter(isNowTask).length;
+    $('#now-measure').textContent = mList.filter(isNowTask).length;
+
+    $('#cnt-bot').textContent = bList.length;
+    $('#cnt-remind').textContent = rList.length;
+    $('#cnt-measure').textContent = mList.length;
+
+    const metaByTab = {
+      bot: ['Бот', 'Только подсказать'],
+      remind: ['Напомнить', 'Напомнить сегодня'],
+      measure: ['Замер', 'Пойти сегодня']
+    };
+    $('#secTitle').textContent = metaByTab[tab][0];
+    $('#urgentLabel').textContent = metaByTab[tab][1];
+
+    const baseList = tab === 'bot' ? bList : tab === 'remind' ? rList : mList;
+    const urgList = baseList.filter(isNowTask);
+    $('#urgentCount').textContent = urgList.length;
+    $('#urgentBtn').classList.toggle('active', urgentOnly);
+
+    const shown = urgentOnly ? urgList : baseList;
+    if (!shown.length) {
+      $('#content').innerHTML = `<div class="empty">Нет задач в этом списке</div>`;
+      return;
+    }
+
+    const renderCard = c => {
+      const h = taskHeadline(c);
+      const borderCls = h.tone === 'danger' ? 'act-danger' : h.tone === 'warn' ? 'act-warn' : h.tone === 'ok' ? 'act-ok' : '';
+      let actionBtn = '';
+      if (c.bucket === 'bot') {
+        actionBtn = `<button type="button" class="btn primary" data-take="${c.id}">Подсказать</button>`;
+      } else if (c.bucket === 'remind') {
+        actionBtn = `
+          <button type="button" class="btn" data-plus1="${c.id}">+1 день</button>
+          <button type="button" class="btn primary" data-open="${c.id}">Напомнить</button>
+        `;
+      } else {
+        actionBtn = `
+          ${digits(c).length >= 10 ? `<a class="btn" href="tel:+${digits(c)}">Позвонить</a>` : ''}
+          <button type="button" class="btn primary" data-open="${c.id}">Чат</button>
+        `;
+      }
+
+      const rightInfo = c.bucket === 'measure'
+        ? (c.master ? `Мастер: ${esc(c.master)}${c.note ? ' · ' + esc(c.note) : ''}` : esc(c.note || ''))
+        : esc(c.phone);
+
+      return `
+        <div class="item ${borderCls}">
+          <div class="item-top" data-open="${c.id}">
+            <div class="action-head ${h.tone}">${esc(h.text)}</div>
+            <span class="badge ${h.tone}">${esc(h.badge)}</span>
+          </div>
+          <div class="client-row" data-open="${c.id}">
+            <div class="ava">${esc(init(c))}</div>
+            <div class="client-sub">${esc(c.name)} · ${esc(c.area)} · ${esc(c.sum)}</div>
+          </div>
+          <div class="item-foot">
+            <span class="foot-note">${rightInfo}</span>
+            <div class="acts">${actionBtn}</div>
+          </div>
+        </div>
+      `;
+    };
+
+    if (tab === 'remind') {
+      const due = shown.filter(c => c.nextDate && c.nextDate <= today());
+      const later = shown.filter(c => !c.nextDate || c.nextDate > today());
+      let html = '';
+      if (due.length) html += `<div class="group-title">Сегодня и просрочено</div><div class="list">${due.map(renderCard).join('')}</div>`;
+      if (later.length) html += `<div class="group-title">Запланировано</div><div class="list">${later.map(renderCard).join('')}</div>`;
+      $('#content').innerHTML = html;
+      return;
+    }
+
+    $('#content').innerHTML = `<div class="list">${shown.map(renderCard).join('')}</div>`;
+  }
+
+  function activeMsgs() {
+    if (mode === 'ai') return AI_LOG;
+    if (mode === 'client' && currentId) {
+      CHATS[currentId] = CHATS[currentId] || [];
+      return CHATS[currentId];
+    }
+    return [];
+  }
+
+  function renderMsgs() {
+    const list = activeMsgs();
+    $('#waMsgs').innerHTML = list.map((m, i) => {
+      const prev = list[i - 1];
+      const isFirst = !prev || prev.who !== m.who;
+      const tailCls = isFirst ? 'tail' : '';
+      const firstCls = isFirst ? (m.who === 'in' ? 'first-in' : 'first-out') : '';
+      const showLabel = isFirst && (mode === 'ai' || m.who === 'out');
+      const quoteHtml = m.quote
+        ? `<div class="bub-quote"><strong>${esc(m.quote.who)}</strong>${esc(m.quote.text)}</div>`
+        : '';
+      const ticks = m.who === 'out' ? `<span class="ticks">${m.seen ? '✓✓' : '✓'}</span>` : '';
+      const reacts = (m.reactions && m.reactions.length)
+        ? `<div class="bub-reacts ${m.who}">${m.reactions.map(r => `<span>${esc(r)}</span>`).join('')}</div>`
+        : '';
+      const bar = selectedMsgId === m.id
+        ? `<div class="msg-bar" data-bar-id="${esc(m.id)}">
+            ${QUICK_REACT.map(r => `<button type="button" data-react="${esc(r)}">${r}</button>`).join('')}
+            <button type="button" class="rep-btn" data-reply-id="${esc(m.id)}">Ответить</button>
+          </div>`
+        : '';
+
+      return `
+        ${bar}
+        <div class="msg-wrap ${firstCls}" data-msg-id="${esc(m.id)}">
+          <div class="bub ${m.who} ${tailCls}">
+            ${showLabel ? `<div class="bub-who">${esc(m.label)}</div>` : ''}
+            ${quoteHtml}
+            <span>${esc(m.text)}</span>
+            <span class="bub-meta num">${esc(m.time)}${ticks}</span>
+          </div>
+          ${reacts}
+        </div>
+      `;
+    }).join('');
+    $('#waMsgs').scrollTop = $('#waMsgs').scrollHeight;
+  }
+
+  function setReply(msg) {
+    replyTo = { id: msg.id, who: msg.label, text: msg.text };
+    $('#replyWho').textContent = replyTo.who;
+    $('#replyText').textContent = replyTo.text;
+    $('#replyStrip').classList.remove('hidden');
+    $('#waInput').focus();
+  }
+
+  function clearReply() {
+    replyTo = null;
+    $('#replyStrip').classList.add('hidden');
+  }
+
+  function syncSendBtn() {
+    const hasTxt = $('#waInput').value.trim().length > 0;
+    $('#sendBtn').classList.toggle('hidden', !hasTxt);
+    $('#micBtn').classList.toggle('hidden', hasTxt);
+  }
+
+  function closePanels() {
+    $('#emojiPanel').classList.add('hidden');
+    $('#attachPanel').classList.add('hidden');
+    $('#waMenu').classList.add('hidden');
+  }
+
+  function openClientChat(id, takeover = false) {
+    const c = CLIENTS.find(x => x.id === id);
+    if (!c) return;
+    if (takeover && c.botOn) {
+      c.botOn = false;
+      c.urgent = false;
+      render();
+    }
+    mode = 'client';
+    currentId = id;
+    drawerOpen = false;
+    selectedMsgId = null;
+    clearReply();
+    closePanels();
+    $('#waDrawer').classList.add('hidden');
+    $('#waCard').classList.remove('hidden');
+
+    const h = taskHeadline(c);
+    $('#waTask').innerHTML = `<span>${esc(h.text)}</span><span class="badge ${h.tone}">${esc(h.badge)}</span>`;
+
+    $('#waAva').textContent = init(c);
+    $('#waTitle').textContent = c.name;
+    $('#waSub').textContent = `${c.phone} · ${c.area} · ${c.sum}`;
+
+    const ph = digits(c);
+    const call = $('#waCall');
+    if (ph.length >= 10) {
+      call.href = `tel:+${ph}`;
+      call.classList.remove('hidden');
+    } else {
+      call.classList.add('hidden');
+    }
+
+    $('#waBar').innerHTML = c.botOn
+      ? `<span>Бот активен</span><button type="button" class="btn warn" id="barTake">Перехватить</button>`
+      : `<span>Вы отвечаете</span><button type="button" class="btn" id="barBot">Вернуть бота</button>`;
+
+    if ($('#barTake')) {
+      $('#barTake').onclick = () => mutateClient(c.id, { botOn: false, urgent: false }, 'Диалог перехвачен');
+    }
+    if ($('#barBot')) {
+      $('#barBot').onclick = () => mutateClient(c.id, { botOn: true }, 'Бот включён');
+    }
+
+    $('#waSum').textContent = `${c.area} · ${addr(c)} · ${c.sum} · ${fmtDate(c.nextDate)}`;
+    $('#stageGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.st === c.bucket));
+    $('#waDate').value = c.nextDate || '';
+    $('#waNote').value = c.note || '';
+
+    syncSendBtn();
+    renderMsgs();
+    $('#waScreen').classList.add('open');
+  }
+
+  function openAiChat() {
+    mode = 'ai';
+    currentId = null;
+    selectedMsgId = null;
+    clearReply();
+    closePanels();
+    $('#waCall').classList.add('hidden');
+    $('#waCard').classList.add('hidden');
+    $('#waAva').textContent = 'ИИ';
+    $('#waTitle').textContent = 'ИИ по таблице и продажам';
+    $('#waSub').textContent = 'Вопросы голосом и текстом';
+    $('#waTask').innerHTML = `<span>Сводка по клиентам, замерам и продажам</span><span class="badge ok">ИИ</span>`;
+    $('#waBar').innerHTML = `<span>Готов ответить по записям таблицы</span>`;
+    syncSendBtn();
+    renderMsgs();
+    $('#waScreen').classList.add('open');
+  }
+
+  function closeWa() {
+    stopRec(false);
+    mode = null;
+    currentId = null;
+    selectedMsgId = null;
+    clearReply();
+    closePanels();
+    $('#waScreen').classList.remove('open');
+  }
+
+  function appendMsg(who, label, text) {
+    const list = activeMsgs();
+    const t = fmtTime(new Date().toISOString());
+    const msg = {
+      id: 'm' + Date.now() + Math.random().toString(36).slice(2, 5),
+      who,
+      label,
+      text,
+      time: t,
+      seen: true,
+      reactions: [],
+      quote: who === 'out' && replyTo ? { who: replyTo.who, text: replyTo.text } : null
+    };
+    list.push(msg);
+    if (who === 'out') clearReply();
+
+    if (mode === 'client' && currentId && who === 'out') {
+      const c = CLIENTS.find(x => x.id === currentId);
+      if (c && c.botOn) {
+        c.botOn = false;
+        c.urgent = false;
+        render();
+      }
+    }
+
+    if (mode === 'ai' && who === 'out') {
+      const active = CLIENTS.filter(c => !['deal', 'lost'].includes(c.bucket));
+      list.push({
+        id: 'ai' + Date.now(),
+        who: 'in',
+        label: 'ИИ-аналитик',
+        text: `По таблице: активных ${active.length}, подсказать боту ${active.filter(c => c.bucket === 'bot' && isNowTask(c)).length}, напомнить сегодня ${active.filter(c => c.bucket === 'remind' && isNowTask(c)).length}, пойти на замер ${active.filter(c => c.bucket === 'measure' && isNowTask(c)).length}.`,
+        time: t,
+        seen: true,
+        reactions: []
+      });
+    }
+    renderMsgs();
+  }
+
+  function startRec() {
+    stopRec(false);
+    recSeconds = 1;
+    $('#recSec').textContent = '0:01';
+    $('#recBar').classList.remove('hidden');
+    $('#waForm').classList.add('hidden');
+    $('#micBtn').classList.add('rec');
+    recTimer = setInterval(() => {
+      recSeconds += 1;
+      const m = Math.floor(recSeconds / 60);
+      const s = String(recSeconds % 60).padStart(2, '0');
+      $('#recSec').textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function stopRec(sendVoice = false) {
+    clearInterval(recTimer);
+    recTimer = null;
+    $('#recBar').classList.add('hidden');
+    $('#waForm').classList.remove('hidden');
+    $('#micBtn').classList.remove('rec');
+    if (sendVoice) {
+      const dur = `0:${String(Math.max(1, recSeconds)).padStart(2, '0')}`;
+      appendMsg('out', 'Вы', `Голосовое сообщение (${dur})`);
+    }
+    recSeconds = 0;
+  }
+
+  $('#micBtn').onclick = () => startRec();
+  $('#recCancel').onclick = () => stopRec(false);
+  $('#recSend').onclick = () => stopRec(true);
+
+  let touchStartX = 0;
+  let touchMsgId = null;
+
+  $('#waMsgs').addEventListener('touchstart', e => {
+    const wrap = e.target.closest('.msg-wrap');
+    if (!wrap) return;
+    touchStartX = e.touches[0].clientX;
+    touchMsgId = wrap.dataset.msgId;
+  }, { passive: true });
+
+  $('#waMsgs').addEventListener('touchend', e => {
+    if (!touchMsgId) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 45) {
+      const m = activeMsgs().find(x => x.id === touchMsgId);
+      if (m) setReply(m);
+    }
+    touchMsgId = null;
+  }, { passive: true });
+
+  $('#waMsgs').addEventListener('click', e => {
+    const reactBtn = e.target.closest('button[data-react]');
+    if (reactBtn && selectedMsgId) {
+      const m = activeMsgs().find(x => x.id === selectedMsgId);
+      if (m) {
+        m.reactions = m.reactions || [];
+        const em = reactBtn.dataset.react;
+        m.reactions = m.reactions.includes(em) ? m.reactions.filter(x => x !== em) : [...m.reactions.slice(-2), em];
+      }
+      selectedMsgId = null;
+      renderMsgs();
+      return;
+    }
+    const repBtn = e.target.closest('button[data-reply-id]');
+    if (repBtn) {
+      const m = activeMsgs().find(x => x.id === repBtn.dataset.replyId);
+      selectedMsgId = null;
+      renderMsgs();
+      if (m) setReply(m);
+      return;
+    }
+    const wrap = e.target.closest('.msg-wrap');
+    if (wrap) {
+      const id = wrap.dataset.msgId;
+      selectedMsgId = selectedMsgId === id ? null : id;
+      renderMsgs();
+    }
+  });
+
+  $('#waMoreBtn').onclick = e => {
+    e.stopPropagation();
+    $('#waMenu').classList.toggle('hidden');
+  };
+  $('#menuToggleBot').onclick = () => {
+    $('#waMenu').classList.add('hidden');
+    if (mode === 'client' && currentId) {
+      const c = CLIENTS.find(x => x.id === currentId);
+      if (c) mutateClient(c.id, { botOn: !c.botOn, urgent: false }, !c.botOn ? 'Бот включён' : 'Бот остановлен');
+    }
+  };
+  $('#menuDeal').onclick = () => {
+    $('#waMenu').classList.add('hidden');
+    if (mode === 'client' && currentId) {
+      const id = currentId;
+      closeWa();
+      mutateClient(id, { bucket: 'deal' }, 'Переведено в договор');
+    }
+  };
+  $('#menuLost').onclick = () => {
+    $('#waMenu').classList.add('hidden');
+    if (mode === 'client' && currentId) {
+      const id = currentId;
+      closeWa();
+      mutateClient(id, { bucket: 'lost' }, 'Закрыто в отказ');
+    }
+  };
+
+  $('#emojiBtn').onclick = () => {
+    $('#attachPanel').classList.add('hidden');
+    $('#emojiPanel').classList.toggle('hidden');
+  };
+  $('#emojiGrid').onclick = e => {
+    const b = e.target.closest('button[data-em]');
+    if (!b) return;
+    $('#waInput').value += b.dataset.em;
+    syncSendBtn();
+    $('#waInput').focus();
+  };
+  $('#attachBtn').onclick = () => {
+    $('#emojiPanel').classList.add('hidden');
+    $('#attachPanel').classList.toggle('hidden');
+  };
+  $('#attachPanel').onclick = e => {
+    const b = e.target.closest('button[data-att]');
+    if (!b) return;
+    $('#attachPanel').classList.add('hidden');
+    appendMsg('out', 'Вы', `[${b.textContent}] ${b.dataset.att}`);
+  };
+  $('#camBtn').onclick = () => {
+    closePanels();
+    appendMsg('out', 'Вы', '[Фото] Снимок с объекта');
+  };
+  $('#replyCancel').onclick = clearReply;
+
+  $('#nowStrip').onclick = e => {
+    const p = e.target.closest('button[data-jump]');
+    if (p) setTab(p.dataset.jump, true);
+  };
+
+  $('#dock').onclick = e => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) setTab(b.dataset.tab, false);
+  };
+
+  $('#urgentBtn').onclick = () => {
+    urgentOnly = !urgentOnly;
+    render();
+  };
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#waMenu') && !e.target.closest('#waMoreBtn')) {
+      $('#waMenu').classList.add('hidden');
+    }
+    const take = e.target.closest('[data-take]');
+    if (take) {
+      openClientChat(+take.dataset.take, true);
+      return;
+    }
+    const plus1 = e.target.closest('[data-plus1]');
+    if (plus1) {
+      const id = +plus1.dataset.plus1;
+      const c = CLIENTS.find(x => x.id === id);
+      const base = c?.nextDate && c.nextDate > today() ? c.nextDate : today();
+      const next = new Date(new Date(base + 'T12:00:00').getTime() + 86400e3).toISOString().slice(0, 10);
+      mutateClient(id, { nextDate: next }, `Перенесено на ${fmtDate(next)}`);
+      return;
+    }
+    const open = e.target.closest('[data-open]');
+    if (open) {
+      openClientChat(+open.dataset.open, false);
+    }
+  });
+
+  $('#aiFab').onclick = openAiChat;
+  $('#waBack').onclick = closeWa;
+
+  $('#waCardToggle').onclick = () => {
+    drawerOpen = !drawerOpen;
+    $('#waDrawer').classList.toggle('hidden', !drawerOpen);
+    $('#waCardArrow').textContent = drawerOpen ? 'Свернуть ▴' : 'Этап и дата ▾';
+  };
+
+  $('#stageGrid').onclick = e => {
+    const b = e.target.closest('button[data-st]');
+    if (!b || mode !== 'client' || !currentId) return;
+    const st = b.dataset.st;
+    mutateClient(currentId, {
+      bucket: st,
+      botOn: st === 'bot',
+      nextDate: $('#waDate').value || (st === 'bot' ? '' : today())
+    }, 'Этап обновлён');
+  };
+
+  $('#waDrawer').onclick = e => {
+    const b = e.target.closest('button[data-days]');
+    if (!b || mode !== 'client' || !currentId) return;
+    const d = addDays(+b.dataset.days);
+    $('#waDate').value = d;
+    mutateClient(currentId, { nextDate: d }, `Дата: ${fmtDate(d)}`);
+  };
+
+  $('#waDate').onchange = e => {
+    if (mode !== 'client' || !currentId) return;
+    mutateClient(currentId, { nextDate: e.target.value || '' }, 'Дата сохранена');
+  };
+
+  $('#saveNoteBtn').onclick = () => {
+    if (mode !== 'client' || !currentId) return;
+    mutateClient(currentId, { note: $('#waNote').value.trim() }, 'Заметка сохранена');
+  };
+
+  $('#dealBtn').onclick = () => {
+    if (mode !== 'client' || !currentId) return;
+    const id = currentId;
+    closeWa();
+    mutateClient(id, { bucket: 'deal' }, 'Переведено в договор');
+  };
+
+  $('#lostBtn').onclick = () => {
+    if (mode !== 'client' || !currentId) return;
+    const id = currentId;
+    closeWa();
+    mutateClient(id, { bucket: 'lost' }, 'Закрыто в отказ');
+  };
+
+  $('#waForm').onsubmit = e => {
+    e.preventDefault();
+    const inp = $('#waInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    inp.style.height = 'auto';
+    syncSendBtn();
+    closePanels();
+    appendMsg('out', 'Вы', txt);
+  };
+
+  $('#waInput').addEventListener('input', e => {
+    e.target.style.height = 'auto';
+    e.target.style.height = Math.min(105, e.target.scrollHeight) + 'px';
+    syncSendBtn();
+  });
+
+  function setTheme(th) {
+    document.documentElement.setAttribute('data-theme', th);
+    $('#themeSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.th === th));
+    try { localStorage.setItem('potolki_th', th); } catch (e) {}
+  }
+  $('#themeSwitch').onclick = e => {
+    const b = e.target.closest('button[data-th]');
+    if (b) setTheme(b.dataset.th);
+  };
+  try { setTheme(localStorage.getItem('potolki_th') || 'wa-dark'); } catch (e) { setTheme('wa-dark'); }
+
+  render();
+})();
+</script>
+</body>
+</html>
